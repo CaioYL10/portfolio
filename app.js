@@ -1,27 +1,57 @@
-// Preencha os endereços quando os canais reais estiverem disponíveis.
 // Caminhos relativos à pasta do portfólio. Use, por exemplo, "images/painel.webp".
-const media = { portrait: "", projects: {}, skills: {} };
-const contacts = { "E-mail": "", LinkedIn: "", GitHub: "" };
+const media = { portrait: "images/portrait.png", projects: { Calmind: "images/calmind.png", Liveable: "images/liveable.png" }, skills: {} };
+const contacts = [
+  { name: "E-mail", purpose: "Conversa direta", label: "caio.yuri.lm@gmail.com", href: "mailto:caio.yuri.lm@gmail.com" },
+  { name: "LinkedIn", purpose: "Rede profissional", label: "linkedin.com/in/caioyl", href: "https://www.linkedin.com/in/caioyl/" },
+  { name: "GitHub", purpose: "Código e projetos", label: "github.com/CaioYL10", href: "https://github.com/CaioYL10" }
+];
 const tables = {
   projetos: {
-    title: "Projetos", fields: ["nome", "tipo", "ano"],
+    title: "Projetos", fields: ["nome", "plataforma", "tema"],
     rows: [
-      { cells: ["Painel de indicadores", "Dashboard", "2026"], view: "chart", steps: [["Problema","Os indicadores estavam distribuídos em planilhas diferentes."],["Solução","Uma consulta SQL reúne os dados por mês. O painel compara os períodos."],["Resultado","A equipe consegue localizar mudanças de volume na mesma tela."]] },
-      { cells: ["Explorador de dados", "Aplicação", "2025"], view: "filter", steps: [["Pergunta","Quais registros correspondem aos filtros escolhidos?"],["Interface","Uma lista de campos permite explorar os dados sem escrever SQL."],["Resultado","Cada seleção traz uma amostra dos registros encontrados."]] },
-      { cells: ["Pipeline de dados", "Engenharia", "2025"], view: "pipeline", steps: [["Entrada","Arquivos CSV recebidos em lotes."],["Tratamento","Python verifica tipos, remove duplicatas e registra falhas."],["Saída","Uma tabela pronta para alimentar relatórios."]] }
+      {
+        cells: ["Calmind", "Mobile e web", "Saúde mental"],
+        repository: "https://github.com/rbrecci/Calmind",
+        steps: [
+          ["Projeto", "TCC do SENAI sobre o acompanhamento entre sessões de terapia. O paciente pode registrar como se sente e consultar tarefas combinadas com o psicólogo."],
+          ["Minha participação", "Atuei como Scrum Master e no desenvolvimento do aplicativo."],
+          ["Tecnologias", "React Native com Expo no aplicativo e Laravel com MySQL no servidor."]
+        ]
+      },
+      {
+        cells: ["Liveable", "Web", "Aluguel de imóveis"],
+        repository: "https://github.com/CaioYL10/liveable-app",
+        steps: [
+          ["Projeto", "Plataforma de locação que reúne quem anuncia um imóvel e quem procura hospedagem."],
+          ["Como funciona", "O anunciante cadastra fotos e detalhes do imóvel. Quem procura pode pesquisar propriedades, salvar favoritos e avaliar a experiência."],
+          ["Tecnologias", "Vue 3 e TypeScript na interface, com uma API em Laravel e banco MySQL."]
+        ]
+      },
+      {
+        cells: ["Decky", "Mobile", "Truco Paulista"],
+        repository: "https://github.com/MarianaRibeiro07/decky",
+        steps: [
+          ["Projeto", "Quatro pessoas jogam Truco Paulista na mesma mesa usando os celulares como baralho. Cada uma vê a própria mão e acompanha o placar da dupla."],
+          ["Minha participação", "Trabalhei nas salas de jogo, nas posições e duplas e na sincronização dos participantes."],
+          ["Tecnologias", "React Native, Expo e TypeScript, com Supabase para as partidas em tempo real."]
+        ]
+      }
     ]
   },
   habilidades: {
     title: "Habilidades", fields: ["tecnologia","área"],
     rows: [
-      {cells:["Python","Análise de dados"], mark:"Py",steps:[["Onde usei","Pipeline de dados"],["Aplicação","Validar datas e identificar linhas repetidas antes da carga."]]},
-      {cells:["TypeScript","Desenvolvimento"], mark:"TS",steps:[["Onde usei","Explorador de dados"],["Aplicação","Relacionar os filtros da interface às colunas disponíveis."]]},
-      {cells:["SQL","Banco de dados"], mark:"SQL",steps:[["Onde usei","Painel de indicadores"],["Aplicação","Agrupar os registros por mês e comparar os períodos."]]}
+      {cells:["Python","Análise de dados"], mark:"Py",steps:[["Aplicação","Validar datas e identificar linhas repetidas antes da carga."]]},
+      {cells:["TypeScript","Desenvolvimento"], mark:"TS",steps:[["Aplicação","Relacionar os filtros da interface às colunas disponíveis."]]},
+      {cells:["SQL","Banco de dados"], mark:"SQL",steps:[["Aplicação","Agrupar os registros por mês e comparar os períodos."]]}
     ]
   },
-  experiencia: {title:"Experiência",fields:["atividade","contexto"],rows:[{cells:["Modelagem de dados","Projeto ilustrativo"],steps:[["Atividade","Organizar dados de origem em tabelas relacionadas."],["Entrega","Modelo consultável pelo painel de indicadores."]]}]},
+  experiencia: {title:"Experiência",fields:["atividade","contexto"],rows:[{cells:["Modelagem de dados","Projeto ilustrativo"],steps:[["Atividade","Organizar dados de origem em tabelas relacionadas."],["Entrega","Modelo consultável em relatórios."]]}]},
   sobre: {title:"Sobre mim",fields:["assunto","descrição"],rows:[{cells:["Caio","Tecnologia e dados"],steps:[["Interesses","Python, TypeScript e design de interfaces."],["Neste portfólio","Explore as tabelas para conhecer projetos e habilidades."]]}]},
-  contato: {title:"Contato",fields:["canal","finalidade"],rows:Object.keys(contacts).map((name,index)=>({cells:[name,["Conversa direta","Rede profissional","Código e projetos"][index]],steps:[["Contato",contacts[name] || "Endereço a definir."]]}))}
+  contato: {
+    title: "Contato", fields: ["canal", "finalidade"],
+    rows: contacts.map(contact => ({ cells: [contact.name, contact.purpose], contact }))
+  }
 };
 const get = id => document.getElementById(id);
 const choice = get("choice");
@@ -38,13 +68,7 @@ function preview(row) {
     return image.outerHTML;
   }
   if (row.mark) return '<div class="badge">'+row.mark+'</div>';
-  if (!row.view) return "";
-  const views = {
-    chart: '<b>Volume por mês</b><div class="bars">'+[36,52,43,62,73,90].map(height=>'<i style="height:'+height+'%"></i>').join("")+'</div><small>JAN — JUN</small>',
-    filter: '<b>Explorador de dados</b><p>Filtro · região = Sul</p><table><tr><th>cidade</th><th>registros</th></tr><tr><td>Curitiba</td><td>126</td></tr><tr><td>Florianópolis</td><td>94</td></tr></table>',
-    pipeline: '<b>Fluxo de carga</b><p>CSV → Validação → PostgreSQL</p><small>3 etapas concluídas</small>'
-  };
-  return '<div class="visual"><div class="screen">'+views[row.view]+'</div></div>';
+  return "";
 }
 function selectRow(index) {
   const row = tables[current].rows[index];
@@ -52,11 +76,20 @@ function selectRow(index) {
     element.classList.toggle("active",i===index);
     element.querySelector("button").setAttribute("aria-pressed",String(i===index));
   });
-  get("detail").innerHTML='<div class="enter"><small>REGISTRO '+String(index+1).padStart(2,"0")+'</small><h4>'+row.cells[0]+'</h4>'+preview(row)+'<ol class="flow">'+row.steps.map(([label,body])=>'<li><b>'+label+'</b>'+body+'</li>').join("")+'</ol></div>';
+  const steps = row.steps ? '<ol class="flow">'+row.steps.map(([label,body])=>'<li><b>'+label+'</b>'+body+'</li>').join("")+'</ol>' : "";
+  get("detail").innerHTML='<div class="enter"><small>REGISTRO '+String(index+1).padStart(2,"0")+'</small><h4>'+row.cells[0]+'</h4>'+preview(row)+steps+'</div>';
+  if (row.repository || row.contact) {
+    const link = document.createElement("a");
+    link.href = row.contact?.href ?? row.repository;
+    link.textContent = row.contact?.label ?? ("Ver " + row.cells[0] + " no GitHub");
+    link.className = "repository-link";
+    get("detail").firstElementChild.append(link);
+  }
 }
 function execute() {
   current=choice.value;
   const data=tables[current];
+  get("sampleData").hidden = current === "projetos" || current === "contato";
   get("resultTitle").textContent=data.title;
   get("count").textContent=data.rows.length+(data.rows.length===1?" registro":" registros");
   get("grid").innerHTML='<thead><tr><th>#</th>'+data.fields.map(field=>'<th scope="col">'+field+'</th>').join("")+'</tr></thead><tbody>'+data.rows.map((row,i)=>'<tr data-row="'+i+'"><td>'+String(i+1).padStart(2,"0")+'</td><td><button>'+row.cells[0]+'</button></td>'+row.cells.slice(1).map(value=>'<td>'+value+'</td>').join("")+'</tr>').join("")+'</tbody>';
@@ -68,12 +101,12 @@ get("grid").addEventListener("click",event=>{
   const row=event.target.closest("[data-row]");
   if(row) selectRow(Number(row.dataset.row));
 });
-for(const [name,url] of Object.entries(contacts)){
-  const channel=document.createElement(url?"a":"div");
-  if(url) channel.href=url;
+for(const contact of contacts){
+  const channel=document.createElement("a");
+  channel.href=contact.href;
   const label=document.createElement("b");
-  label.textContent=name;
-  channel.append(label,url?"Abrir ↗":"A definir");
+  label.textContent=contact.name;
+  channel.append(label,contact.label);
   get("channels").append(channel);
 }
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -138,21 +171,22 @@ form.addEventListener("submit",()=>{
   feedbackTimer=setTimeout(()=>form.classList.remove("executed"),450);
 });
 const portrait = document.querySelector(".photo-inner");
+
 function displayPortrait(url) {
   const image = new Image();
-  image.alt="Retrato de Caio";
-  image.onload=()=>portrait.replaceChildren(image);
-  image.src=url;
+  image.alt = "Retrato de Caio";
+  portrait.setAttribute("aria-busy", "true");
+
+  function finishLoading(event) {
+    if (event.type === "load") portrait.replaceChildren(image);
+    portrait.removeAttribute("aria-busy");
+  }
+
+  image.onload = finishLoading;
+  image.onerror = finishLoading;
+  image.src = url;
 }
 if(media.portrait) displayPortrait(media.portrait);
-let portraitUrl;
-get("portraitFile").addEventListener("change", event=>{
-  const file=event.target.files[0];
-  if(!file || !file.type.startsWith("image/")) return;
-  if(portraitUrl) URL.revokeObjectURL(portraitUrl);
-  portraitUrl=URL.createObjectURL(file);
-  displayPortrait(portraitUrl);
-});
 Array.from(get("channels").children).forEach((channel,index)=>{
   channel.prepend(phosphor(["envelope-simple","linkedin-logo","github-logo"][index]));
 });
